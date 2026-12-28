@@ -39,7 +39,7 @@ button:disabled{opacity:.4;cursor:default}
 <main id="app">
   <h1>Aku dan Diriku yang Istimewa<small>Kelas I</small></h1>
   <div id="panggung">
-    <img id="gambar" src="img/sampul.jpg" alt="Sampul">
+    <img id="gambar" src="sampul.jpg" alt="Sampul">
     <button id="buka"><span>Ketuk untuk membuka buku</span></button>
     <button class="panah" id="mundur" aria-label="Halaman sebelumnya" hidden>◀</button>
     <button class="panah" id="maju" aria-label="Halaman berikutnya">▶</button>
@@ -53,14 +53,14 @@ button:disabled{opacity:.4;cursor:default}
 </main>
 <script>
 const nama=["Sampul: Aku dan Diriku yang Istimewa","Ini Diriku","Tubuhku Hebat","Aku Suka Ini","Aku Punya Kelebihan","Aku Istimewa, Kamu Juga Istimewa","Setiap Anak Itu Istimewa"];
-const sumber=nama.map((_,i)=>i?`img/hal${i}.jpg`:"img/sampul.jpg");
+const sumber=nama.map((_,i)=>i?`hal${i}.jpg`:"sampul.jpg");
 const $=id=>document.getElementById(id);
 const gambar=$("gambar"),panggung=$("panggung");
 let hal=0,sibuk=false,bisu=false;
 sumber.forEach(s=>new Image().src=s);
 const video=nama.slice(1).map((_,i)=>{
   const v=document.createElement("video");
-  v.src=`video/v${i+1}.mp4`;v.playsInline=true;v.preload=i<2?"auto":"metadata";
+  v.src=`v${i+1}.mp4`;v.playsInline=true;v.preload=i<2?"auto":"metadata";
   panggung.appendChild(v);return v;
 });
 const titik=nama.map((n,i)=>{
