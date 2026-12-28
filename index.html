@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aku dan Diriku yang Istimewa – Kelas I</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Fredoka,"Trebuchet MS",sans-serif;background:#6d4024;color:#fff8e7}
+#app{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:12px;background:#6d4024}
+h1{font-size:clamp(1.15rem,3.5vw,2rem);text-align:center}
+h1 small{display:block;font-size:.6em;font-weight:500}
+#nama{font-size:clamp(1rem,2.5vw,1.3rem);text-align:center;min-height:1.4em}
+#panggung{position:relative;flex:none;width:min(100%,1180px,max(320px,(100vh - 200px)*16/9));aspect-ratio:16/9;border-radius:18px;overflow:hidden;background:#b97a4a;box-shadow:0 14px 32px #0007;touch-action:pan-y;user-select:none}
+#panggung img,#panggung video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#panggung video{visibility:hidden}#panggung video.tampil{visibility:visible;z-index:2}
+#gambar{transition:opacity .3s}#gambar.pudar{opacity:0}
+button{font:inherit;cursor:pointer;border:0;color:#4a2a12;background:#ffd54a;box-shadow:0 4px 0 #b9851a;border-radius:99px}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+button:disabled{opacity:.4;cursor:default}
+.panah{position:absolute;top:50%;transform:translateY(-50%);z-index:3;width:clamp(40px,7vw,68px);aspect-ratio:1;font-size:clamp(1rem,3vw,1.8rem)}
+#mundur{left:2%}#maju{right:2%}
+#buka{position:absolute;inset:0;z-index:4;background:none;box-shadow:none;border-radius:0;display:flex;align-items:flex-end;justify-content:center;padding-bottom:2%}
+#buka span{background:#ffd54a;padding:.4em 1.1em;border-radius:99px;font-size:clamp(.85rem,2.6vw,1.4rem);box-shadow:0 4px 12px #0008;animation:denyut 1.4s infinite}
+#panggung #buka[hidden],#panggung .panah[hidden]{display:none}
+@keyframes denyut{50%{transform:scale(1.07)}}
+@media(prefers-reduced-motion:reduce){#buka span{animation:none}#gambar{transition:none}}
+#bawah{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:14px}
+#titik{display:flex}
+#titik button{width:28px;height:28px;background:none;box-shadow:none}
+#titik button::before{content:"";display:block;width:12px;height:12px;margin:auto;border-radius:50%;background:#fff8e766}
+#titik button[aria-current]::before{background:#ffd54a;transform:scale(1.35)}
+.alat{padding:.45em 1em}
+#app.penuh{position:fixed;inset:0;z-index:9;overflow:auto}
+</style>
+</head>
+<body>
+<main id="app">
+  <h1>Aku dan Diriku yang Istimewa<small>Kelas I</small></h1>
+  <div id="panggung">
+    <img id="gambar" src="img/sampul.jpg" alt="Sampul">
+    <button id="buka"><span>Ketuk untuk membuka buku</span></button>
+    <button class="panah" id="mundur" aria-label="Halaman sebelumnya" hidden>◀</button>
+    <button class="panah" id="maju" aria-label="Halaman berikutnya">▶</button>
+  </div>
+  <div id="nama" aria-live="polite"></div>
+  <div id="bawah">
+    <div id="titik"></div>
+    <button class="alat" id="suara">🔊 Suara nyala</button>
+    <button class="alat" id="layar">⛶ Layar penuh</button>
+  </div>
+</main>
+<script>
+const nama=["Sampul: Aku dan Diriku yang Istimewa","Ini Diriku","Tubuhku Hebat","Aku Suka Ini","Aku Punya Kelebihan","Aku Istimewa, Kamu Juga Istimewa","Setiap Anak Itu Istimewa"];
+const sumber=nama.map((_,i)=>i?`img/hal${i}.jpg`:"img/sampul.jpg");
+const $=id=>document.getElementById(id);
+const gambar=$("gambar"),panggung=$("panggung");
+let hal=0,sibuk=false,bisu=false;
+sumber.forEach(s=>new Image().src=s);
+const video=nama.slice(1).map((_,i)=>{
+  const v=document.createElement("video");
+  v.src=`video/v${i+1}.mp4`;v.playsInline=true;v.preload=i<2?"auto":"metadata";
+  panggung.appendChild(v);return v;
+});
+const titik=nama.map((n,i)=>{
+  const b=document.createElement("button");b.setAttribute("aria-label",n);
+  b.onclick=()=>pudarKe(i);$("titik").appendChild(b);return b;
+});
+function perbarui(){
+  $("nama").textContent=nama[hal];gambar.alt=nama[hal];
+  titik.forEach((t,i)=>i===hal?t.setAttribute("aria-current","page"):t.removeAttribute("aria-current"));
+  $("buka").hidden=hal!==0||sibuk;
+  $("mundur").hidden=hal===0;
+  $("mundur").disabled=$("maju").disabled=sibuk;
+  if(video[hal+1])video[hal+1].preload="auto";
+}
+async function pasang(i){hal=i;gambar.src=sumber[i];try{await gambar.decode()}catch(e){}}
+async function pudarKe(i){
+  if(sibuk||i===hal)return;sibuk=true;perbarui();
+  gambar.classList.add("pudar");
+  await new Promise(r=>setTimeout(r,300));
+  await pasang(i);gambar.classList.remove("pudar");sibuk=false;perbarui();
+}
+function maju(){
+  if(sibuk)return;
+  if(hal===nama.length-1)return pudarKe(0);
+  const v=video[hal],tujuan=hal+1;let beres=false,waktu;
+  sibuk=true;perbarui();
+  const selesai=async()=>{
+    if(beres)return;beres=true;clearTimeout(waktu);
+    v.onended=v.onerror=v.onplaying=null;
+    await pasang(tujuan);v.pause();v.classList.remove("tampil");sibuk=false;perbarui();
+  };
+  v.muted=bisu;v.currentTime=0;v.onended=v.onerror=selesai;
+  v.onplaying=()=>{v.classList.add("tampil");clearTimeout(waktu);waktu=setTimeout(selesai,6000)};
+  waktu=setTimeout(selesai,8000);
+  v.play().catch(selesai);
+}
+const mundur=()=>{if(hal>0)pudarKe(hal-1)};
+$("buka").onclick=$("maju").onclick=maju;$("mundur").onclick=mundur;
+$("suara").onclick=()=>{bisu=!bisu;video.forEach(v=>v.muted=bisu);$("suara").textContent=bisu?"🔇 Suara mati":"🔊 Suara nyala"};
+$("layar").onclick=()=>{
+  const a=$("app");
+  if(document.fullscreenElement)document.exitFullscreen();
+  else if(a.requestFullscreen)a.requestFullscreen().catch(()=>a.classList.toggle("penuh"));
+  else a.classList.toggle("penuh");
+};
+addEventListener("keydown",e=>{if(e.key==="ArrowRight")maju();if(e.key==="ArrowLeft")mundur()});
+let x0=null,y0;
+panggung.addEventListener("touchstart",e=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
+panggung.addEventListener("touchend",e=>{
+  if(x0===null)return;const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;x0=null;
+  if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)){e.preventDefault();dx<0?maju():mundur()}
+});
+perbarui();
+</script>
+</body>
+</html>
